@@ -2,7 +2,7 @@
 
 *Picture stories that help children get ready for new and hard moments.* Started as "socialStory", an entry in the Meta Global AI Developer Hackathon 2026 (indie track).
 
-**Try it live:** [play.newmythology.net](https://play.newmythology.net) (the child's app, open to all) · [app.newmythology.net](https://app.newmythology.net) (the parent's app; the demo passcode is in the submission)
+**Try it live:** [fabulmea.com](https://fabulmea.com) · [play.fabulmea.com](https://play.fabulmea.com) (the child's app, open to all) · [app.fabulmea.com](https://app.fabulmea.com) (the parent's app; demo passcode needed)
 
 Fabulmea (from the Latin *fabula mea*, "my story") helps autistic children get ready for new and hard moments: a doctor's visit, a haircut, a first day at school. A parent talks through who their child is and what's coming up, adds a few photos if they have them, and gets a short illustrated story about their child's real day, written to strict rules: describe more than you coach, never promise what the world can break, always offer choices the child controls. They check and approve every word; then their child reads it on a calm tablet app with read-along, tap-a-word help and a "Who's Who" to meet everyone first. No scores, streaks or timers. It informs and offers choices; it never scripts compliance.
 
