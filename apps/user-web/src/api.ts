@@ -23,6 +23,8 @@ export interface DraftView {
 export interface JobView {
   kind: "cast" | "pages" | "narration";
   label: string;
+  /** The picture file being drawn right now. */
+  current?: string;
   done: number;
   total: number;
   running: boolean;

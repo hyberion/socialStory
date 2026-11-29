@@ -314,3 +314,11 @@ button.published { background: #e5f4e4; border-color: #7fb07a; color: #2f5d2b; f
 .slide-tag.left { left: 8px; } .slide-tag.right { right: 8px; }
 .compare-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
 @media (max-width: 700px) { .compare-pair { grid-template-columns: 1fr; } }
+
+/* Progress where the work is: the sticky toolbar and the page being drawn. */
+.status.working { color: var(--accent); font-weight: 600; }
+.thumb { position: relative; }
+.drawing-now {
+  position: absolute; inset: 0; aspect-ratio: 3 / 2; display: grid; place-items: center; text-align: center; padding: 12px;
+  border-radius: 10px; background: rgba(43, 50, 54, 0.92); color: #fff; font-weight: 600; z-index: 1;
+}

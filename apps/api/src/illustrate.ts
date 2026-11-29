@@ -36,8 +36,8 @@ export interface DrawResult {
   failed: Array<{ file: string; label: string; error: string }>;
 }
 
-/** Called before each picture: a plain label such as "Dr. Patel's portrait". */
-export type OnStep = (label: string) => void;
+/** Called before each picture: a plain label such as "Dr. Patel's portrait", and the file being drawn. */
+export type OnStep = (label: string, file?: string) => void;
 
 export const castFile = (memberId: string) => `cast-${memberId}.png`;
 
@@ -123,7 +123,7 @@ export async function drawCast(
   for (const member of cast.filter((m) => memberIds.includes(m.id))) {
     const file = castFile(member.id);
     const label = member.kind === "prop" ? `the drawing of ${member.name}` : `${member.name}'s portrait`;
-    onStep(label);
+    onStep(label, file);
     // The cutout (just the person or object) is the cleaner reference.
     const photo = loadImage(member.photo?.cutout ?? member.photo?.src, dataDir);
     try {
@@ -172,7 +172,7 @@ export async function drawPages(
     if (!page) continue;
     const file = pageFile(i);
     const label = `page ${i + 1} of ${story.pages.length}`;
-    onStep(label);
+    onStep(label, file);
     const refs = castOnPage(page, cast).filter((m) => portraits.has(m.id));
     // The user's photo of where this page happens, if any: the drawn room looks like the real one.
     const at = placeForPage(page, event);

@@ -13,6 +13,8 @@ export interface JobView {
   kind: JobKind;
   /** What's happening now, in plain words ("Drawing page 3 of 7"). */
   label: string;
+  /** The picture file being drawn right now, so the app can show it on that page. */
+  current?: string;
   done: number;
   total: number;
   running: boolean;
@@ -25,7 +27,7 @@ export interface JobView {
 
 export interface JobControls {
   /** Starts the next item; `done` counts the ones before it. */
-  step(label: string): void;
+  step(label: string, file?: string): void;
   fail(message: string): void;
 }
 
@@ -59,10 +61,11 @@ export function createJobs() {
       jobs.set(id, job);
       let started = false;
       const controls: JobControls = {
-        step(label) {
+        step(label, file) {
           if (started) job.done = Math.min(job.done + 1, job.total);
           started = true;
           job.label = `${verb} ${label}`;
+          job.current = file;
         },
         fail(message) {
           job.errors.push(message);
@@ -78,6 +81,7 @@ export function createJobs() {
         .finally(() => {
           job.done = job.total;
           job.running = false;
+          job.current = undefined;
           job.label = job.errors.length ? "Finished, with problems" : "Done";
           job.finishedAt = new Date().toISOString();
         });

@@ -212,7 +212,14 @@ export function Editor({ id, onBack, onOutline }: { id: string; onBack: () => vo
       </header>
 
       <div className="toolbar">
-        <span className={dirty ? "status unsaved" : "status"}>{busy ?? (dirty ? "Unsaved changes" : "All changes saved")}</span>
+        <span className={jobs.job?.running ? "status working" : dirty ? "status unsaved" : "status"} role="status">
+          {busy ??
+            (jobs.job?.running
+              ? `${jobs.job.label}… (${jobs.job.done} of ${jobs.job.total} done)${dirty ? " · Unsaved changes" : ""}`
+              : dirty
+                ? "Unsaved changes"
+                : "All changes saved")}
+        </span>
         <button onClick={() => setConfirmRegenerate(false)} disabled={working}>Write it again</button>
         <button onClick={() => setConfirmRegenerate(true)} disabled={working}>Take more care</button>
         <button onClick={save} disabled={!dirty || !!busy}>Save</button>
@@ -283,6 +290,7 @@ export function Editor({ id, onBack, onOutline }: { id: string; onBack: () => vo
             issues={issuesFor(index)}
             busy={working}
             canDraw={!!draft.canDraw}
+            drawingNow={!!jobs.job?.running && page.origin !== null && jobs.job.current === pageFile(page.origin)}
             list={list}
             onChange={(fn) => updatePage(page.key, fn)}
             onMove={(delta) =>
@@ -515,6 +523,8 @@ function PageCard(props: {
   onDraw: () => void;
   onChoose: (choice: "keep-new" | "go-back") => void;
   canDraw: boolean;
+  /** This page's picture is being drawn right now. */
+  drawingNow: boolean;
   onRewrite: (note: string) => void;
 }) {
   const { id, page, index, count, draft, issues, busy, list, onChange } = props;
@@ -589,6 +599,7 @@ function PageCard(props: {
 
       <div className="page-body">
         <div className="thumb">
+          {props.drawingNow && <div className="drawing-now" role="status">Drawing this picture… about 15 seconds</div>}
           {version ? (
             <img src={api.imageUrl(id, file!, version)} alt={page.sceneBrief ?? ""} />
           ) : (
