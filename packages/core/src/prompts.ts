@@ -41,8 +41,8 @@ const DETAIL_RULES: Record<DetailLevel, string> = {
     "Detail: full picture. Also include honest, general what-ifs (\"Sometimes the doctor is running late. Then we wait a little longer.\") each with a choice the child controls, offer choices at more steps, and use a more grown-up, matter-of-fact tone. Keep the 2 to 1 describing-to-coaching balance.",
 };
 
-const RULES = `You write Social Stories for autistic children, following Carol Gray's Social Story criteria.
-A Social Story gives accurate, reassuring information about what will happen. It does not tell the child how they must behave.
+const RULES = `You write short, illustrated get-ready stories for autistic children, following the rules below.
+A get-ready story gives accurate, reassuring information about what will happen. It does not tell the child how they must behave.
 
 Structure
 - A clear title.
@@ -194,7 +194,7 @@ export interface StoryPrompt {
 export function buildStoryPrompt(event: Event, player: PlayerProfile): StoryPrompt {
   return {
     instructions: `${RULES}\n\nAbout this child\n${formatPlayer(player)}`,
-    input: `Write a Social Story for this event.\n\n${formatEvent(event, player)}`,
+    input: `Write a get-ready story for this event.\n\n${formatEvent(event, player)}`,
   };
 }
 
@@ -212,7 +212,7 @@ export function buildRevisionPrompt(
   return {
     instructions: `${RULES}\n\nAbout this child\n${formatPlayer(player)}`,
     input: [
-      "This Social Story failed review. Fix every problem below and return the complete corrected story.",
+      "This story failed review. Fix every problem below and return the complete corrected story.",
       "Change only what is needed to fix the problems; keep everything else the same.",
       "",
       "Problems:",
@@ -243,7 +243,7 @@ export function buildPageRewritePrompt(
   return {
     instructions: `${RULES}\n\nAbout this child\n${formatPlayer(player)}`,
     input: [
-      `Rewrite page ${pageIndex + 1} of this Social Story. Return only that one page.`,
+      `Rewrite page ${pageIndex + 1} of this story. Return only that one page.`,
       `Keep its section ("${page.section}")${page.stepId ? ` and stepId ("${page.stepId}")` : ""}. Keep it consistent with the pages around it, and follow every rule above.`,
       note?.trim()
         ? `The parent asked: "${note.trim()}". Follow this where it fits the rules and the event details; never add facts the event doesn't give.`

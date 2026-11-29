@@ -1,7 +1,7 @@
 /**
  * `pnpm write-story [event] [--effort <level>]` from the repo root.
  *
- * Has Muse Spark write a Social Story for one of the sample events,
+ * Has Muse Spark write a story for one of the sample events,
  * runs it through the validator (revising if needed), prints it with
  * its cost, and saves it to apps/api/.data/stories/ (git-ignored).
  *

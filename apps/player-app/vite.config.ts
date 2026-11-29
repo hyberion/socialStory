@@ -9,8 +9,8 @@ export default defineConfig({
       registerType: "autoUpdate",
       includeAssets: ["icon.svg"],
       manifest: {
-        name: "socialStory",
-        short_name: "socialStory",
+        name: "Fabulmea",
+        short_name: "Fabulmea",
         description: "Getting ready, one calm step at a time.",
         display: "fullscreen",
         orientation: "any",

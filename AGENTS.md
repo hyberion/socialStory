@@ -1,4 +1,4 @@
-# Agent guide for socialStory
+# Agent guide for Fabulmea
 
 Read this before changing code. Muse Code, Claude Code and other coding agents load this file automatically.
 
@@ -7,6 +7,8 @@ Read this before changing code. Muse Code, Claude Code and other coding agents l
 A tool that helps autistic kids (players) prepare for new or hard moments (a doctor visit, a new school, a haircut). Users (parents, caregivers, teachers) describe the event and add photos; AI builds a personalized prep journey: a story, games built from real people and places, a countdown, and a day-of guide.
 
 Full design principles: [`docs/design-principles.md`](docs/design-principles.md).
+
+**Naming:** the product is **Fabulmea**. Never put "Social Story" or "Social Stories" in anything a user sees (screens, prompts' output, guides, letters): it is Carol Gray's trademark. Say "story", "picture story" or "get-ready story". Internal names (the `@socialstory/*` packages, the repo, folders) stay as they are for now.
 
 ## Words we use
 

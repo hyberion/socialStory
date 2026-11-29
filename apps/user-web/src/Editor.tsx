@@ -303,7 +303,7 @@ function Checker({
       <p>
         <strong>Balance:</strong> {stats.describing} describing, {stats.coaching} choices{" "}
         <span className={balanced ? "good" : "warn"}>
-          {balanced ? "(good: at least 2 to 1)" : "(Social Stories describe at least twice as much as they suggest)"}
+          {balanced ? "(good: at least 2 to 1)" : "(aim to describe at least twice as much as you suggest)"}
         </span>
       </p>
       {issues.map((i, n) => <p key={n} className="warn">⚠ {i.message}</p>)}

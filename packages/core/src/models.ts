@@ -40,7 +40,7 @@ export const TEXT_TASKS = {
     effort: "low",
     note: "Same job as writeStory, one page at a time.",
   },
-  /** Event + profile -> Social Story script. The core creative task. */
+  /** Event + profile -> story script. The core creative task. */
   writeStory: {
     model: MODEL_IDS.spark,
     effort: "low",

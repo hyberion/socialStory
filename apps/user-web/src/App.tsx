@@ -90,7 +90,7 @@ export function App() {
   return (
     <main className="page">
       <header>
-        <h1>socialStory</h1>
+        <h1>Fabulmea</h1>
       </header>
       {error && <p className="note bad">{error}</p>}
 

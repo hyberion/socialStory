@@ -1,23 +1,23 @@
-# socialStory
+# Fabulmea
 
-*Meta Global AI Developer Hackathon 2026 · Indie track · Theme 1: Build for Your World*
+*Picture stories that help children get ready for new and hard moments.* Started as "socialStory", an entry in the Meta Global AI Developer Hackathon 2026 (indie track).
 
 **Try it live:** [play.newmythology.net](https://play.newmythology.net) (the child's app, open to all) · [app.newmythology.net](https://app.newmythology.net) (the parent's app; the demo passcode is in the submission)
 
-socialStory helps autistic children get ready for new and hard moments: a doctor's visit, a haircut, a first day at school. A parent talks through who their child is and what's coming up, adds a few photos if they have them, and gets a short illustrated Social Story about their child's real day, written to Carol Gray's criteria. They check and approve every word; then their child reads it on a calm tablet app with read-along, tap-a-word help and a "Who's Who" to meet everyone first. No scores, streaks or timers. It informs and offers choices; it never scripts compliance.
+Fabulmea (from the Latin *fabula mea*, "my story") helps autistic children get ready for new and hard moments: a doctor's visit, a haircut, a first day at school. A parent talks through who their child is and what's coming up, adds a few photos if they have them, and gets a short illustrated story about their child's real day, written to strict rules: describe more than you coach, never promise what the world can break, always offer choices the child controls. They check and approve every word; then their child reads it on a calm tablet app with read-along, tap-a-word help and a "Who's Who" to meet everyone first. No scores, streaks or timers. It informs and offers choices; it never scripts compliance.
 
 Design principles and decisions: [`docs/design-principles.md`](docs/design-principles.md). Every user-facing setting and what it does: [`docs/user-guide-notes.md`](docs/user-guide-notes.md). Deploying: [`infra/README.md`](infra/README.md). Rules for coding agents: [`AGENTS.md`](AGENTS.md).
 
 ## Built with
 
 - **Muse Voice Transcribe (realtime)**: parents answer the interview by voice, hands-free if they like
-- **Muse Spark**: listens to each answer to fill the profile and event; writes and revises the story to Carol Gray's criteria with strict structured output; explains new words
+- **Muse Spark**: listens to each answer to fill the profile and event; writes and revises the story to the story rules with strict structured output; explains new words
 - **SAM 3.1**: cuts real people and comfort toys out of parents' photos, as references for the drawings
 - **Muse Image**: a reference portrait of everyone, then every page drawn to match, in the real rooms from the parent's photos
 - ElevenLabs for the read-along voice (Meta has no text-to-speech model yet)
 - React + Vite, Node + Hono, Docker + Caddy on DigitalOcean
 
-*"socialStory" is a working name for this hackathon project. Social Stories™ is a trademark of Carol Gray. This project follows her published criteria but is not affiliated with or endorsed by Carol Gray.*
+*The story rules draw on Carol Gray's published criteria for Social Stories™, which is her trademark. Fabulmea is not affiliated with or endorsed by Carol Gray.*
 
 ## Repo layout
 
@@ -27,7 +27,7 @@ apps/
   user-web/     User app (parents, caregivers, teachers): describe, upload, review, approve
   player-app/   Player app (the child): installable PWA, works offline
 packages/
-  core/         Shared schemas, Gray-criteria validator, model config
+  core/         Shared schemas, story-rules validator, model config
 docs/           Design principles
 infra/          Production Caddyfile and deploy notes
 ```
