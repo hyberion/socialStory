@@ -72,6 +72,8 @@ export interface DraftView {
   drawnFrom: Record<string, string>;
   /** On the child's shelf: when, and whether the shelf has exactly these words. */
   published?: { at: string; current: boolean };
+  /** Picture file -> when it was redrawn, for pictures waiting for "Keep the new one" or "Go back". */
+  previous: Record<string, string>;
 }
 
 /** The words of a story, for comparing the saved draft with what's on the shelf. */
@@ -97,6 +99,7 @@ export function loadDraft(id: string, dataDir = DATA_DIR): DraftView | undefined
     cast: castFor(ctx.event, ctx.player).map((m) => ({ id: m.id, name: m.name, kind: m.kind })),
     pictures,
     drawnFrom: readDrawnFrom(id, dataDir).pages,
+    previous: Object.fromEntries(Object.entries(readDrawnFrom(id, dataDir).previous ?? {}).map(([f, p]) => [f, p.at])),
     published: (() => {
       const kit = loadKit(id, dataDir);
       return kit ? { at: kit.publishedAt, current: wordsOf(kit.title, kit.pages) === wordsOf(story.title, story.pages) } : undefined;
@@ -147,12 +150,15 @@ export function saveDraft(
     for (const f of before) renameSync(resolve(dir, f), resolve(holding, f));
 
     const newDrawn: Record<string, string> = {};
+    // A redraw waiting for a choice follows its page too; one for a deleted page is dropped.
+    const newPrevious = Object.fromEntries(Object.entries(drawn.previous ?? {}).filter(([k]) => !k.startsWith("page-")));
     origins.forEach((origin, i) => {
       if (origin === null) return;
       const from = pageFile(origin);
       if (!existsSync(resolve(holding, from))) return;
       renameSync(resolve(holding, from), resolve(dir, pageFile(i)));
       if (drawn.pages[from]) newDrawn[pageFile(i)] = drawn.pages[from];
+      if (drawn.previous?.[from]) newPrevious[pageFile(i)] = drawn.previous[from];
     });
 
     // Whatever is left belonged to deleted pages: archive, never delete.
@@ -163,7 +169,11 @@ export function saveDraft(
       for (const f of leftovers) renameSync(resolve(holding, f), resolve(historyDir, f));
     }
     rmdirSync(holding); // empty by now
-    writeDrawnFrom(id, { pages: { ...Object.fromEntries(Object.entries(drawn.pages).filter(([k]) => !k.startsWith("page-"))), ...newDrawn } }, dataDir);
+    writeDrawnFrom(
+      id,
+      { pages: { ...Object.fromEntries(Object.entries(drawn.pages).filter(([k]) => !k.startsWith("page-"))), ...newDrawn }, previous: newPrevious },
+      dataDir,
+    );
   }
 
   writeFileSync(file, JSON.stringify({ ...previous, story, editedAt: new Date().toISOString() }, null, 2));

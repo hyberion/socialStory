@@ -10,6 +10,8 @@ export interface DraftView {
   drawnFrom: Record<string, string>;
   /** On the child's shelf: when, and whether the shelf has exactly these words. */
   published?: { at: string; current: boolean };
+  /** Picture file -> when it was redrawn, for pictures waiting for "Keep the new one" or "Go back". */
+  previous: Record<string, string>;
   /** Pages with a read-along recording of their current words. */
   narration?: { recorded: number; pages: number };
   /** Whether this server can draw pictures and record the read-along. */
@@ -66,6 +68,10 @@ export const api = {
   narrate: (id: string, redo = false) =>
     call<JobView>(`${base(id)}/narrate`, { method: "POST", body: JSON.stringify({ redo }) }),
   job: (id: string) => call<JobView | null>(`${base(id)}/job`),
+  /** After a redraw: keep the new picture, or put the old one back. */
+  choosePicture: (id: string, file: string, choice: "keep-new" | "go-back") =>
+    call<DraftView>(`${base(id)}/pictures/${file}/${choice}`, { method: "POST" }),
+  previousUrl: (id: string, file: string, at: string) => `${base(id)}/previous/${file}?v=${encodeURIComponent(at)}`,
   imageUrl: (id: string, file: string, version?: number) =>
     `${base(id)}/images/${file}${version ? `?v=${version}` : ""}`,
 };

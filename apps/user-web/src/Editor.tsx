@@ -32,7 +32,7 @@ import {
   type StorySection,
 } from "@socialstory/core";
 import { api, type DraftView, type JobView, type PublishResult } from "./api";
-import { JobProgress, PicturesPanel, useJob } from "./Pictures";
+import { Compare, JobProgress, PicturesPanel, useJob } from "./Pictures";
 import {
   TYPE_HELP,
   TYPE_LABELS,
@@ -160,6 +160,14 @@ export function Editor({ id, onBack, onOutline }: { id: string; onBack: () => vo
     await startJob(() => api.drawPages(id, [index]));
   }
 
+  /** After a redraw: keep the new picture or go back to the old one. Words being edited aren't touched. */
+  async function choosePicture(file: string, choice: "keep-new" | "go-back") {
+    const view = await run(choice === "keep-new" ? "Keeping the new picture…" : "Putting the old picture back…", () =>
+      api.choosePicture(id, file, choice),
+    );
+    if (view) setDraft(view);
+  }
+
   async function regenerate(care: boolean) {
     setConfirmRegenerate(undefined);
     const view = await run(
@@ -251,7 +259,15 @@ export function Editor({ id, onBack, onOutline }: { id: string; onBack: () => vo
       <Checker issues={storyIssues} stats={check.stats} story={story} player={draft.player} />
 
       {jobs.job && <JobProgress job={jobs.job} onDismiss={jobs.dismiss} />}
-      <PicturesPanel id={id} draft={draft} pageCount={edit.pages.length} busy={working} save={save} start={startJob} />
+      <PicturesPanel
+        id={id}
+        draft={draft}
+        pageCount={edit.pages.length}
+        busy={working}
+        save={save}
+        start={startJob}
+        choose={choosePicture}
+      />
 
       <Pages
         edit={edit}
@@ -288,6 +304,7 @@ export function Editor({ id, onBack, onOutline }: { id: string; onBack: () => vo
             }
             onKeep={() => keep(index)}
             onDraw={() => drawPage(index)}
+            onChoose={(choice) => page.origin !== null && choosePicture(pageFile(page.origin), choice)}
             onRewrite={(note) => rewrite(page, index, note)}
           />
         )}
@@ -496,6 +513,7 @@ function PageCard(props: {
   onAddBelow: () => void;
   onKeep: () => void;
   onDraw: () => void;
+  onChoose: (choice: "keep-new" | "go-back") => void;
   canDraw: boolean;
   onRewrite: (note: string) => void;
 }) {
@@ -553,6 +571,20 @@ function PageCard(props: {
           <button onClick={() => setShowRewrite(false)}>Cancel</button>
           <p className="muted small-note">Only this page's words change; the picture description and who's in it stay as you set them. About 5 seconds. Your note guides the writer but can't add facts the event doesn't have.</p>
         </div>
+      )}
+
+      {file && draft.previous[file] && (
+        <Compare
+          id={id}
+          file={file}
+          at={draft.previous[file]!}
+          version={version}
+          label={`picture for page ${index + 1}`}
+          busy={busy}
+          hint="Does it match the words below? The same people as before, nobody extra, nothing missing or frightening?"
+          onChoose={props.onChoose}
+          onRetry={props.onDraw}
+        />
       )}
 
       <div className="page-body">

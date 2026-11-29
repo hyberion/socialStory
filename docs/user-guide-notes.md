@@ -127,8 +127,9 @@ When a user adds an event, the app suggests which photos to take, so they don't 
 | Keep it | The words or picture description changed, but the picture still fits. Clears the "may not match" note. | Built |
 | Redraw this picture | Under each page's picture: a fresh version, about 15 seconds. Asks first; the old picture is kept in history. Says **Redraw to match** when the page changed since it was drawn. | Built |
 | Draw this picture | Under a page with no picture yet (a page you added). | Built |
-| Fix this | Describe what's wrong ("make Sam face forward") and only that part changes. | Planned |
-| Earlier versions | Every version is saved (history folder), so you can go back if a change makes it worse. | Saved; choosing one in the app is Planned |
+| Before and after | After any redraw (a page or a cast portrait), the old and new pictures show together, **side by side** or **slide to compare** (one over the other, with a slider), so small changes are easy to spot. Then **Keep the new one**, **Go back to the old one**, or **Try again**. Trying again keeps "Before" as the original, so you can always get back to it. Click a picture to see it full size. | Built |
+| Fix this | Say what should change ("make Sam face forward", "add the fish tank") and the redraw follows it. | **Pinned** (Brad, Nov 29): next after the demo ships. Needs a short note box on Redraw, passed to the picture prompt; facts still can't be added that the event doesn't have |
+| Earlier versions | Every version is saved (history folder). The app offers the one just before a redraw; picking from older ones is Planned. | Partly built |
 
 If you change a page's words, its picture is marked "may not match anymore" so you can redraw it or keep it.
 

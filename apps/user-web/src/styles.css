@@ -296,3 +296,21 @@ button.published { background: #e5f4e4; border-color: #7fb07a; color: #2f5d2b; f
 .progress div { height: 100%; background: var(--accent); }
 .thumb > button.small { margin-top: 8px; }
 .redraw { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; font-size: 0.85rem; }
+
+/* Before and after a redraw (Compare in Pictures.tsx). */
+.compare { border: 2px solid var(--accent); border-radius: 12px; padding: 12px 14px; margin: 0 0 14px; background: var(--surface); }
+.compare > p { margin: 0 0 10px; }
+.compare-modes { display: flex; gap: 6px; margin-bottom: 10px; }
+.compare-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.compare-pair figure { margin: 0; }
+.compare-pair figcaption { font-weight: 700; margin-bottom: 4px; }
+.compare-pair img, .slide-frame img { width: 100%; border-radius: 10px; display: block; }
+.compare-slide input[type="range"] { box-sizing: border-box; width: 100%; margin: 8px 0 0; padding: 0; border: none; background: none; }
+.compare.small .compare-pair, .compare.small .compare-slide { max-width: 560px; }
+.slide-frame { position: relative; }
+.slide-frame .slide-before { position: absolute; inset: 0; height: 100%; object-fit: cover; }
+.slide-line { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.35); pointer-events: none; }
+.slide-tag { position: absolute; top: 8px; padding: 2px 8px; border-radius: 6px; background: rgba(0,0,0,.55); color: #fff; font-size: 0.85rem; }
+.slide-tag.left { left: 8px; } .slide-tag.right { right: 8px; }
+.compare-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+@media (max-width: 700px) { .compare-pair { grid-template-columns: 1fr; } }

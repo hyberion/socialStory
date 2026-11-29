@@ -7,7 +7,17 @@ import { draftContext, keepPicture, listDrafts, loadDraft, loadStory, rewritePag
 import { publishKit } from "./kits.js";
 import { shrinkKitImages } from "./kitImages.js";
 import { writeStory, type GenerateDraft } from "./storyWriter.js";
-import { castFile, castToDraw, drawCast, drawPages, pagesToDraw, type DrawImage } from "./illustrate.js";
+import {
+  castFile,
+  castToDraw,
+  drawCast,
+  drawPages,
+  keepNewPicture,
+  pagesToDraw,
+  previousPictureFile,
+  restorePreviousPicture,
+  type DrawImage,
+} from "./illustrate.js";
 import { createJobs, JobBusy, type Jobs } from "./jobs.js";
 import { narrationStatus, recordNarration, type ExplainWords, type Speak } from "./narration.js";
 
@@ -37,11 +47,35 @@ export function draftRoutes(options: {
 
   routes.get("/", (c) => c.json(listDrafts(dataDir)));
 
-  routes.get("/:id", (c) => {
-    const id = c.req.param("id");
+  /** The editor's view of a story: the draft plus read-along status and what this server can do. */
+  const view = (id: string) => {
     const draft = loadDraft(id, dataDir);
-    if (!draft) return c.json({ error: "No story with that id" }, 404);
-    return c.json({ ...draft, narration: narrationStatus(id, dataDir), canDraw: !!options.draw, canNarrate: !!options.narrator });
+    return draft && { ...draft, narration: narrationStatus(id, dataDir), canDraw: !!options.draw, canNarrate: !!options.narrator };
+  };
+
+  routes.get("/:id", (c) => {
+    const draft = view(c.req.param("id"));
+    return draft ? c.json(draft) : c.json({ error: "No story with that id" }, 404);
+  });
+
+  /** The picture a redraw replaced, while the user compares them. */
+  routes.get("/:id/previous/:file", (c) => {
+    const path = previousPictureFile(c.req.param("id"), c.req.param("file"), dataDir);
+    if (!path) return c.json({ error: "Not found" }, 404);
+    return c.body(readFileSync(path), 200, { "Content-Type": "image/png", "Cache-Control": "no-cache" });
+  });
+
+  /** After a redraw: keep the new picture, or go back to the old one. */
+  routes.post("/:id/pictures/:file/:choice{keep-new|go-back}", (c) => {
+    const id = c.req.param("id");
+    if (jobs.get(id)?.running) return c.json({ error: "Please wait until the drawing finishes." }, 409);
+    try {
+      if (c.req.param("choice") === "keep-new") keepNewPicture(id, c.req.param("file"), dataDir);
+      else restorePreviousPicture(id, c.req.param("file"), dataDir);
+    } catch (err) {
+      return c.json({ error: (err as Error).message }, 400);
+    }
+    return c.json(view(id));
   });
 
   /** How the story's current drawing or recording job is going (null when there's none). */

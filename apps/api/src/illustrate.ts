@@ -15,7 +15,7 @@ import {
 } from "@socialstory/core";
 import type { ReferenceImage } from "./images.js";
 import { draftContext, loadStory } from "./drafts.js";
-import { pageFile, readDrawnFrom, writeDrawnFrom } from "./kits.js";
+import { pageFile, readDrawnFrom, writeDrawnFrom, type DrawnFrom } from "./kits.js";
 import { DATA_DIR, imagesDir } from "./paths.js";
 
 /**
@@ -63,15 +63,33 @@ function loadImage(src: string | undefined, dataDir: string): ReferenceImage | u
   return { data: readFileSync(path), mimeType };
 }
 
-/** Moves replaced pictures aside, all into one history folder per run. */
+/**
+ * Moves replaced pictures aside, all into one history folder per run.
+ * Returns where the picture went (relative to the images folder), if there was one.
+ */
 function archiver(outDir: string) {
-  const historyDir = resolve(outDir, "history", timeStamp());
-  return (file: string) => {
+  const stamp = timeStamp();
+  return (file: string): string | undefined => {
     const from = resolve(outDir, file);
-    if (!existsSync(from)) return;
-    mkdirSync(historyDir, { recursive: true });
-    renameSync(from, resolve(historyDir, file));
+    if (!existsSync(from)) return undefined;
+    // Never overwrite an older picture: a second save in the same second gets its own folder.
+    let folder = stamp;
+    for (let n = 2; existsSync(resolve(outDir, "history", folder, file)); n++) folder = `${stamp}_${n}`;
+    mkdirSync(resolve(outDir, "history", folder), { recursive: true });
+    renameSync(from, resolve(outDir, "history", folder, file));
+    return `history/${folder}/${file}`;
   };
+}
+
+/**
+ * Remembers the picture a redraw replaced, so the user can compare and go
+ * back. A second redraw before they choose keeps the original as "before".
+ */
+function rememberPrevious(drawn: DrawnFrom, file: string, archivedTo: string | undefined, fingerprint: string | undefined) {
+  if (!archivedTo) return;
+  drawn.previous ??= {};
+  if (drawn.previous[file]) return;
+  drawn.previous[file] = { path: archivedTo, fingerprint, at: new Date().toISOString() };
 }
 
 /** Which cast members still need a portrait (the ones listed in `only`, or everyone without one). */
@@ -101,6 +119,7 @@ export async function drawCast(
   mkdirSync(outDir, { recursive: true });
   const archive = archiver(outDir);
   const result: DrawResult = { drawn: [], failed: [] };
+  const drawnFrom = readDrawnFrom(id, dataDir);
   for (const member of cast.filter((m) => memberIds.includes(m.id))) {
     const file = castFile(member.id);
     const label = member.kind === "prop" ? `the drawing of ${member.name}` : `${member.name}'s portrait`;
@@ -113,8 +132,9 @@ export async function drawCast(
         buildCastPortraitPrompt(member, { fromPhoto: !!photo, look: player.illustrationLook }),
         photo ? [photo] : [],
       );
-      archive(file);
+      rememberPrevious(drawnFrom, file, archive(file), undefined);
       writeFileSync(resolve(outDir, file), image.data);
+      writeDrawnFrom(id, drawnFrom, dataDir);
       result.drawn.push(file);
     } catch (err) {
       result.failed.push({ file, label, error: (err as Error).message ?? String(err) });
@@ -164,7 +184,7 @@ export async function drawPages(
         buildPagePrompt(page, refs, worldRules, pageSetting(page, event), player.illustrationLook, placeLabel),
         [...refs.map((m) => portraits.get(m.id)!), ...(placeImage ? [placeImage] : [])],
       );
-      archive(file);
+      rememberPrevious(drawnFrom, file, archive(file), drawnFrom.pages[file]);
       writeFileSync(resolve(outDir, file), image.data);
       drawnFrom.pages[file] = pageFingerprint(page);
       writeDrawnFrom(id, drawnFrom, dataDir); // after every page, so a failure keeps what's done
@@ -190,4 +210,45 @@ export function archiveExtraPages(id: string, dataDir = DATA_DIR): number {
     }
   }
   return moved;
+}
+
+/** A picture file the user can compare and choose for: a page or a cast portrait. */
+export const PICTURE_FILE = /^(page-\d{2}|cast-[a-z0-9-]+)\.png$/;
+
+/** "Keep the new one": forget the old picture (it stays in history). */
+export function keepNewPicture(id: string, file: string, dataDir = DATA_DIR) {
+  if (!PICTURE_FILE.test(file)) throw new Error("Not a picture");
+  const drawn = readDrawnFrom(id, dataDir);
+  if (!drawn.previous?.[file]) return;
+  delete drawn.previous[file];
+  writeDrawnFrom(id, drawn, dataDir);
+}
+
+/** "Go back to the old one": the new picture goes to history and the old one comes back. */
+export function restorePreviousPicture(id: string, file: string, dataDir = DATA_DIR) {
+  if (!PICTURE_FILE.test(file)) throw new Error("Not a picture");
+  const outDir = imagesDir(id, dataDir);
+  const drawn = readDrawnFrom(id, dataDir);
+  const previous = drawn.previous?.[file];
+  if (!previous) throw new Error("There's no earlier picture to go back to.");
+  const oldPath = resolve(outDir, previous.path);
+  if (!oldPath.startsWith(resolve(outDir, "history")) || !existsSync(oldPath)) throw new Error("The earlier picture is missing from history.");
+  archiver(outDir)(file);
+  renameSync(oldPath, resolve(outDir, file));
+  if (file.startsWith("page-")) {
+    if (previous.fingerprint) drawn.pages[file] = previous.fingerprint;
+    else delete drawn.pages[file];
+  }
+  delete drawn.previous![file];
+  writeDrawnFrom(id, drawn, dataDir);
+}
+
+/** The old picture waiting for a choice, as a path on disk (for showing it). */
+export function previousPictureFile(id: string, file: string, dataDir = DATA_DIR): string | undefined {
+  if (!PICTURE_FILE.test(file)) return undefined;
+  const outDir = imagesDir(id, dataDir);
+  const previous = readDrawnFrom(id, dataDir).previous?.[file];
+  if (!previous) return undefined;
+  const path = resolve(outDir, previous.path);
+  return path.startsWith(resolve(outDir, "history")) && existsSync(path) ? path : undefined;
 }

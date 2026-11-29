@@ -82,8 +82,9 @@ export function PicturesPanel(props: {
   /** Saves unsaved edits first; resolves false if it couldn't. */
   save: () => Promise<boolean>;
   start: (task: () => Promise<JobView>) => void;
+  choose: (file: string, choice: "keep-new" | "go-back") => void;
 }) {
-  const { id, draft, pageCount, busy, save, start } = props;
+  const { id, draft, pageCount, busy, save, start, choose } = props;
   const [confirmCast, setConfirmCast] = useState<string>();
   const people = draft.cast;
   const missingCast = people.filter((m) => !draft.pictures[castFile(m.id)]);
@@ -145,6 +146,23 @@ export function PicturesPanel(props: {
               );
             })}
           </div>
+          {people
+            .filter((m) => draft.previous[castFile(m.id)])
+            .map((m) => (
+              <Compare
+                key={m.id}
+                id={id}
+                file={castFile(m.id)}
+                at={draft.previous[castFile(m.id)]!}
+                version={draft.pictures[castFile(m.id)]}
+                label={m.kind === "prop" ? `drawing of ${m.name}` : `portrait of ${m.name}`}
+                busy={busy}
+                small
+                hint={`Is this how ${m.name} should look on every page? Pages already drawn keep the old look until you redraw them.`}
+                onChoose={(choice) => choose(castFile(m.id), choice)}
+                onRetry={go(() => api.drawCast(id, [m.id]))}
+              />
+            ))}
           {!castDone && (
             <p>
               <button className="primary" disabled={busy} onClick={go(() => api.drawCast(id))}>
@@ -191,5 +209,85 @@ export function PicturesPanel(props: {
         <p className="muted">Every page is recorded, with word help. It records again only the pages whose words you change.</p>
       )}
     </section>
+  );
+}
+
+/**
+ * After a redraw: the old and new picture together, so the user can see
+ * what changed and decide. Side by side, or one over the other with a
+ * slider to wipe between them (small changes are easier to spot that way).
+ */
+export function Compare(props: {
+  id: string;
+  file: string;
+  /** When it was redrawn (from DraftView.previous). */
+  at: string;
+  /** The new picture's version, for its URL. */
+  version: number | undefined;
+  label: string;
+  busy: boolean;
+  /** What to check, in a sentence. */
+  hint: string;
+  onChoose: (choice: "keep-new" | "go-back") => void;
+  onRetry: () => void;
+  /** Smaller pictures (cast portraits). */
+  small?: boolean;
+}) {
+  const { id, file, at, version, label, busy } = props;
+  const [mode, setMode] = useState<"side" | "slide">("side");
+  const [split, setSplit] = useState(50);
+  const before = api.previousUrl(id, file, at);
+  const after = api.imageUrl(id, file, version);
+
+  return (
+    <div className={props.small ? "compare small" : "compare"} role="group" aria-label={`Compare the new ${label} with the old one`}>
+      <p>
+        <strong>New {label}.</strong> {props.hint}
+      </p>
+      <div className="compare-modes" role="tablist">
+        <button role="tab" aria-selected={mode === "side"} className={mode === "side" ? "chip on" : "chip"} onClick={() => setMode("side")}>
+          Side by side
+        </button>
+        <button role="tab" aria-selected={mode === "slide"} className={mode === "slide" ? "chip on" : "chip"} onClick={() => setMode("slide")}>
+          Slide to compare
+        </button>
+      </div>
+      {mode === "side" ? (
+        <div className="compare-pair">
+          <figure>
+            <figcaption>Before</figcaption>
+            <a href={before} target="_blank" rel="noreferrer"><img src={before} alt={`The old ${label}`} /></a>
+          </figure>
+          <figure>
+            <figcaption>After (new)</figcaption>
+            <a href={after} target="_blank" rel="noreferrer"><img src={after} alt={`The new ${label}`} /></a>
+          </figure>
+        </div>
+      ) : (
+        <div className="compare-slide">
+          <div className="slide-frame">
+            <img src={after} alt={`The new ${label}`} />
+            <img src={before} alt={`The old ${label}`} className="slide-before" style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }} />
+            <div className="slide-line" style={{ left: `${split}%` }} aria-hidden="true" />
+            <span className="slide-tag left">Before</span>
+            <span className="slide-tag right">After</span>
+          </div>
+          <input
+            type="range"
+            min={0}
+            max={100}
+            value={split}
+            onChange={(e) => setSplit(Number(e.target.value))}
+            aria-label="Slide between the old and new picture"
+          />
+        </div>
+      )}
+      <div className="compare-actions">
+        <button className="primary" disabled={busy} onClick={() => props.onChoose("keep-new")}>Keep the new one</button>
+        <button disabled={busy} onClick={() => props.onChoose("go-back")}>Go back to the old one</button>
+        <button disabled={busy} onClick={props.onRetry}>Try again</button>
+        <span className="muted small-note">Try again keeps "Before" as the original, so you can always go back to it. Click a picture to see it full size.</span>
+      </div>
+    </div>
   );
 }

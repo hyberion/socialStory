@@ -124,7 +124,7 @@ describe("drawing in the app", () => {
     const job = await settled(jobs);
     expect(job.total).toBe(1);
     expect(readFileSync(join(images, "page-02.png"), "utf8")).not.toBe(before);
-    const history = readdirSync(join(images, "history"));
+    const history = readdirSync(join(images, "history")).filter((d) => existsSync(join(images, "history", d, "page-02.png")));
     expect(readFileSync(join(images, "history", history[0]!, "page-02.png"), "utf8")).toBe(before);
   });
 
@@ -157,6 +157,73 @@ describe("drawing in the app", () => {
     expect(job.errors).toHaveLength(1);
     expect(job.errors[0]).toMatch(/Meta was busy/);
     expect(job.summary).toBe(`Drew ${cast.length - 1} of ${cast.length}.`);
+  });
+});
+
+describe("comparing a redraw with the picture it replaced", () => {
+  async function drawnStory() {
+    const { dataDir, images } = setup();
+    const { draw } = artist();
+    const r = routes(dataDir, { draw });
+    await r.post("draw-cast");
+    await settled(r.jobs);
+    await r.post("draw-pages");
+    await settled(r.jobs);
+    return { ...r, dataDir, images };
+  }
+  const read = (images: string, file: string) => readFileSync(join(images, file), "utf8");
+  const view = async (app: Awaited<ReturnType<typeof drawnStory>>["app"]) => (await (await app.request("/doctor")).json()) as any;
+
+  it("a first drawing has nothing to compare", async () => {
+    const { app } = await drawnStory();
+    expect((await view(app)).previous).toEqual({});
+  });
+
+  it("shows the old picture after a redraw, and keeps the original through several tries", async () => {
+    const { app, jobs, post, images } = await drawnStory();
+    const original = read(images, "page-02.png");
+    await post("draw-pages", { pages: [1] });
+    await settled(jobs);
+    await post("draw-pages", { pages: [1] });
+    await settled(jobs);
+    expect(Object.keys((await view(app)).previous)).toEqual(["page-02.png"]);
+    const old = await app.request("/doctor/previous/page-02.png");
+    expect(old.status).toBe(200);
+    expect(await old.text()).toBe(original);
+  });
+
+  it("goes back to the original picture and its fingerprint", async () => {
+    const { app, jobs, post, images } = await drawnStory();
+    const original = read(images, "page-02.png");
+    const fingerprint = (await view(app)).drawnFrom["page-02.png"];
+    await post("draw-pages", { pages: [1] });
+    await settled(jobs);
+    expect(read(images, "page-02.png")).not.toBe(original);
+    const res = await post("pictures/page-02.png/go-back");
+    expect(res.status).toBe(200);
+    const after = (await res.json()) as any;
+    expect(after.previous).toEqual({});
+    expect(after.drawnFrom["page-02.png"]).toBe(fingerprint);
+    expect(read(images, "page-02.png")).toBe(original);
+    // Nothing to go back to now.
+    expect((await post("pictures/page-02.png/go-back")).status).toBe(400);
+  });
+
+  it("keeps the new one, for a cast portrait too", async () => {
+    const { app, jobs, post, images } = await drawnStory();
+    await post("draw-cast", { members: ["player"] });
+    await settled(jobs);
+    const redrawn = read(images, "cast-player.png");
+    expect(Object.keys((await view(app)).previous)).toEqual(["cast-player.png"]);
+    expect((await post("pictures/cast-player.png/keep-new")).status).toBe(200);
+    expect((await view(app)).previous).toEqual({});
+    expect(read(images, "cast-player.png")).toBe(redrawn);
+  });
+
+  it("refuses files that aren't pictures", async () => {
+    const { post, app } = await drawnStory();
+    expect((await post("pictures/narration.json/go-back")).status).toBe(400);
+    expect((await app.request("/doctor/previous/..%2Fstories%2Fdoctor.json")).status).toBe(404);
   });
 });
 

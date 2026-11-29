@@ -25,6 +25,21 @@ import { DATA_DIR, imagesDir, publishedDir } from "./paths.js";
 export interface DrawnFrom {
   /** page file name -> pageFingerprint at draw time */
   pages: Record<string, string>;
+  /**
+   * Picture file (page or cast) -> the picture it replaced, waiting for the
+   * user to choose "Keep the new one" or "Go back to the old one". Redrawing
+   * again keeps the first one here, so going back always means the original.
+   */
+  previous?: Record<string, PreviousPicture>;
+}
+
+export interface PreviousPicture {
+  /** Where the old picture is now, relative to the story's images folder (history/<date-time>/<file>). */
+  path: string;
+  /** The old picture's page fingerprint, restored on "Go back". */
+  fingerprint?: string;
+  /** When it was replaced. */
+  at: string;
 }
 
 export const pageFile = (index: number) => `page-${String(index + 1).padStart(2, "0")}.png`;
