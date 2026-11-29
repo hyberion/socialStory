@@ -1,4 +1,4 @@
-# Deploying the demo
+# Deploying the demo (Fabulmea)
 
 One DigitalOcean droplet runs everything with Docker:
 
@@ -120,8 +120,37 @@ Look for `API listening` and Caddy saying it obtained certificates. Press Ctrl+C
 - https://app.newmythology.net: asks for the passcode, then shows the app.
 - On a tablet: open play.newmythology.net and use "Add to Home Screen".
 
+## The demo branch (keeping the live site stable)
+
+The droplet runs the **`demo`** branch, not `main`. Day-to-day work goes on `main` and is tried on your PC first; the live demo only changes when you decide it should:
+
+- **Ship what's on main to the live demo (PC, in GitHub Desktop or PowerShell):** `git push origin main:demo`
+- **Then on the droplet:** `cd ~/socialStory && git pull && docker compose -f docker-compose.prod.yml up -d --build`
+
+If something breaks after an update, put the demo back on the previous version (Droplet): `git reset --hard HEAD@{1} && docker compose -f docker-compose.prod.yml up -d --build`.
+
+## Addresses
+
+| Address | What |
+| --- | --- |
+| fabulmea.com | Home page: what Fabulmea is, links to both apps ([`home/index.html`](home/index.html)) |
+| www.fabulmea.com | Forwards to fabulmea.com |
+| app.fabulmea.com | The parent's app (passcode) |
+| play.fabulmea.com | The child's app (open) |
+| app. / play.newmythology.net | Forward to the fabulmea.com addresses |
+
+All of them need an A record pointing at the droplet. The names come from `.env`:
+
+```
+USER_HOST=app.fabulmea.com
+PLAY_HOST=play.fabulmea.com
+HOME_HOST=fabulmea.com
+OLD_USER_HOST=app.newmythology.net
+OLD_PLAY_HOST=play.newmythology.net
+```
+
 ## Later updates
 
-- **New code (Droplet):** `cd ~/socialStory && git pull && docker compose -f docker-compose.prod.yml up -d --build`
-- **New or updated demo stories (PC, then Droplet):** `pnpm demo-data doctor <other ids>`, then `scp -r demo-data/* root@<IP>:~/socialStory/data/`, then `chown -R 1000:1000 ~/socialStory/data` on the droplet. No restart needed.
+- **New code:** see "The demo branch" above.
+- **New or updated demo stories (PC, then Droplet):** `pnpm shrink-kits`, `pnpm demo-data <ids>`, `tar -czf demo.tgz -C demo-data .`, `scp demo.tgz socialstory:~/`; then on the droplet `tar -xzf ~/demo.tgz -C ~/socialStory/data && chown -R 1000:1000 ~/socialStory/data`. No restart needed.
 - **Today's spend (Droplet):** `cat ~/socialStory/data/spend/$(date -u +%F).json`

@@ -26,8 +26,11 @@ services:
     restart: unless-stopped
     # Only the hostnames; the keys stay with the API.
     environment:
-      USER_HOST: ${USER_HOST:-app.newmythology.net}
-      PLAY_HOST: ${PLAY_HOST:-play.newmythology.net}
+      USER_HOST: ${USER_HOST:-app.fabulmea.com}
+      PLAY_HOST: ${PLAY_HOST:-play.fabulmea.com}
+      HOME_HOST: ${HOME_HOST:-fabulmea.com}
+      OLD_USER_HOST: ${OLD_USER_HOST:-app.newmythology.net}
+      OLD_PLAY_HOST: ${OLD_PLAY_HOST:-play.newmythology.net}
     ports:
       - "80:80"
       - "443:443"

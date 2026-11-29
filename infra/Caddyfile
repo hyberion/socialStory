@@ -1,6 +1,7 @@
 # Production reverse proxy. Caddy gets and renews HTTPS certificates
-# automatically. The two hostnames come from .env (USER_HOST, PLAY_HOST),
-# both pointed at the droplet's IP with A records.
+# automatically. Hostnames come from .env (USER_HOST, PLAY_HOST, HOME_HOST,
+# and the old OLD_USER_HOST / OLD_PLAY_HOST, which now forward), all pointed
+# at the droplet's IP with A records.
 
 (app) {
 	encode gzip
@@ -19,7 +20,7 @@
 	}
 }
 
-{$USER_HOST:app.newmythology.net} {
+{$USER_HOST:app.fabulmea.com} {
 	import app
 	handle {
 		root * /srv/user-web
@@ -28,11 +29,36 @@
 	}
 }
 
-{$PLAY_HOST:play.newmythology.net} {
+{$PLAY_HOST:play.fabulmea.com} {
 	import app
 	handle {
 		root * /srv/player-app
 		try_files {path} /index.html
 		file_server
 	}
+}
+
+# The home page: one plain page saying what Fabulmea is, with links to both apps.
+{$HOME_HOST:fabulmea.com} {
+	encode gzip
+	header {
+		X-Frame-Options DENY
+		X-Content-Type-Options nosniff
+		Referrer-Policy same-origin
+	}
+	root * /srv/home
+	file_server
+}
+
+www.{$HOME_HOST:fabulmea.com} {
+	redir https://{$HOME_HOST:fabulmea.com}{uri} permanent
+}
+
+# The hackathon addresses keep working by forwarding to the new ones.
+{$OLD_USER_HOST:app.newmythology.net} {
+	redir https://{$USER_HOST:app.fabulmea.com}{uri} permanent
+}
+
+{$OLD_PLAY_HOST:play.newmythology.net} {
+	redir https://{$PLAY_HOST:play.fabulmea.com}{uri} permanent
 }

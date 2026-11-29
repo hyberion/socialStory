@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fabulmea</title>
+  <meta name="description" content="Picture stories that help children get ready for new and hard moments: a doctor's visit, a haircut, a first day at school." />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <style>
+    :root {
+      --bg: #f4f1ea;
+      --surface: #fbfaf6;
+      --text: #2b3236;
+      --muted: #5d676c;
+      --soft: #8fb3a6;
+      --soft-dark: #3f6f60;
+      --line: #ddd6c8;
+      font-family: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--text);
+      background: var(--bg);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; line-height: 1.55; font-size: 1.1rem; }
+    main { max-width: 760px; margin: 0 auto; padding: 48px 16px 64px; }
+    header { display: flex; align-items: center; gap: 14px; }
+    header img { width: 56px; height: 56px; }
+    h1 { font-size: 2.4rem; margin: 0; letter-spacing: -0.01em; }
+    .tagline { font-size: 1.4rem; margin: 28px 0 8px; }
+    .lead { color: var(--muted); margin: 0 0 32px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 48px; }
+    .button {
+      display: inline-block; padding: 14px 22px; border-radius: 12px;
+      text-decoration: none; font-weight: 700; border: 2px solid var(--soft-dark);
+    }
+    .primary { background: var(--soft-dark); color: #fff; }
+    .secondary { color: var(--soft-dark); background: transparent; }
+    .button:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+    h2 { font-size: 1.3rem; margin: 40px 0 12px; }
+    ol, ul { padding-left: 1.3em; margin: 0; }
+    li { margin-bottom: 10px; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; }
+    footer { margin-top: 56px; color: var(--muted); font-size: 0.95rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <img src="/icon.svg" alt="" />
+      <h1>Fabulmea</h1>
+    </header>
+
+    <p class="tagline">Picture stories that help children get ready for new and hard moments.</p>
+    <p class="lead">A doctor's visit, a haircut, a first day at school. Fabulmea makes a short, calm, illustrated story about your child's real day, so they know what's coming before it comes.</p>
+
+    <div class="actions">
+      <a class="button primary" href="https://play.fabulmea.com">Read a sample story</a>
+      <a class="button secondary" href="https://app.fabulmea.com">Make a story (demo)</a>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0">How it works</h2>
+      <ol>
+        <li><strong>Tell it about your child and the day.</strong> Type or just talk: who they are, what helps them, who they'll meet and what will happen.</li>
+        <li><strong>Add a few photos if you have them.</strong> The real building, the real doctor, their own comfort toy. The pictures are drawn to match.</li>
+        <li><strong>Check every word.</strong> Nothing reaches your child until you approve it.</li>
+        <li><strong>Your child reads it on a tablet.</strong> With read-along, tap-a-word help, and a "Who's Who" to meet everyone first.</li>
+      </ol>
+    </div>
+
+    <h2>What the stories never do</h2>
+    <ul>
+      <li>Promise things the world can break, like "it won't hurt".</li>
+      <li>Tell a child they must behave a certain way. They describe, and offer real choices.</li>
+      <li>Use scores, streaks or timers.</li>
+    </ul>
+
+    <footer>
+      <p>Fabulmea is an early demo: the story-maker needs a passcode, and the sample stories use made-up children. From the Latin <em>fabula mea</em>, "my story".</p>
+    </footer>
+  </main>
+</body>
+</html>
