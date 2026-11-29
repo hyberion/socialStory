@@ -17,31 +17,16 @@
  * History: an image that gets replaced is moved to history/<date-time>/
  * first, so the main folder always shows only the latest run.
  */
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
-import { extname, isAbsolute, resolve } from "node:path";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import {
-  IMAGE_PRICE,
-  Story,
-  buildCastPortraitPrompt,
-  buildPagePrompt,
-  pageSetting,
-  placeForPage,
-  castFor,
-  castOnPage,
-  formatDollars,
-
-  sampleUser,
-  worldRulesFor,
-  validateStory,
-  pageFingerprint,
-  type CastMember,
-} from "@socialstory/core";
-import { generateImage, type ReferenceImage } from "../images.js";
-import { readDrawnFrom, writeDrawnFrom } from "../kits.js";
+import { IMAGE_PRICE, Story, castFor, castOnPage, formatDollars, placeForPage, validateStory } from "@socialstory/core";
+import { generateImage } from "../images.js";
+import { archiveExtraPages, castFile, castToDraw, drawCast, drawPages, type DrawImage } from "../illustrate.js";
+import { pageFile } from "../kits.js";
 import { DATA_DIR } from "../paths.js";
-import { pickEvent, pickPlayer, printRequestError } from "./report.js";
+import { pickEvent, pickPlayer } from "./report.js";
 
 const { positionals, values } = parseArgs({
   allowPositionals: true,
@@ -53,9 +38,8 @@ const { positionals, values } = parseArgs({
 
 const name = positionals[0] ?? "doctor";
 const event = pickEvent(name);
-const dataDir = DATA_DIR;
-const storyFile = resolve(dataDir, "stories", `${name}.json`);
-const outDir = resolve(dataDir, "images", name);
+const storyFile = resolve(DATA_DIR, "stories", `${name}.json`);
+const outDir = resolve(DATA_DIR, "images", name);
 
 // ---- Load the story -------------------------------------------------------
 
@@ -75,27 +59,7 @@ if (!rawPages.every((p) => typeof p === "object" && p !== null && "inPicture" in
 const story = Story.parse(saved.story);
 const player = pickPlayer(event);
 const cast = castFor(event, player);
-const worldRules = worldRulesFor(sampleUser.region);
-const photosDir = resolve(dataDir, "photos");
 
-/** Loads a cast member's real photo, if they have one and the file exists. */
-function loadPhoto(member: CastMember): ReferenceImage | undefined {
-  // The SAM cutout (just the person or object) is the cleaner reference.
-  return loadImage(member.photo?.cutout ?? member.photo?.src, member.name);
-}
-
-function loadImage(src: string | undefined, whose: string): ReferenceImage | undefined {
-  if (!src) return undefined;
-  const path = isAbsolute(src) ? src : resolve(photosDir, src);
-  const mimeType = ({ ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp" } as const)[
-    extname(path).toLowerCase() as ".png"
-  ];
-  if (!existsSync(path) || !mimeType) {
-    console.warn(`  ! ${whose}'s photo "${src}" wasn't found or isn't PNG/JPG/WEBP; drawing from the description.`);
-    return undefined;
-  }
-  return { data: readFileSync(path), mimeType };
-}
 const unknown = validateStory(story, { castIds: cast.map((m) => m.id) }).issues.filter(
   (i) => i.code === "unknown-cast",
 );
@@ -109,108 +73,64 @@ const onlyPages = values.pages
 
 mkdirSync(outDir, { recursive: true });
 const started = Date.now();
-let drawn = 0;
+const failedFiles = new Map<string, string>();
+const seconds = new Map<string, number>();
+let lastFile = "";
+let lastStart = 0;
 
-// Replaced images go to history/<date-time>/ (local time, e.g. 2026-10-29_14-43-05).
-const runStamp = (() => {
-  const d = new Date();
-  const two = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}_${two(d.getHours())}-${two(d.getMinutes())}-${two(d.getSeconds())}`;
-})();
-const historyDir = resolve(outDir, "history", runStamp);
-let archived = 0;
+/** Draws through Muse Image, timing each picture for the contact sheet. */
+const timedDraw: DrawImage = async (task, prompt, refs) => {
+  const image = await generateImage(task, prompt, refs);
+  if (lastFile) seconds.set(lastFile, (Date.now() - lastStart) / 1000);
+  console.log(`      done in ${image.seconds.toFixed(1)}s`);
+  return image;
+};
+const onStep = (file: (label: string) => string) => (label: string) => {
+  lastFile = file(label);
+  lastStart = Date.now();
+  console.log(`  ... Drawing ${label}`);
+};
 
-/** Moves an existing image out of the way before it's replaced. */
-function archive(file: string) {
-  const from = resolve(outDir, file);
-  if (!existsSync(from)) return;
-  mkdirSync(historyDir, { recursive: true });
-  renameSync(from, resolve(historyDir, file));
-  archived++;
+// ---- 1. Cast sheet --------------------------------------------------------
+
+console.log(`\nIllustrating "${story.title}" (${story.pages.length} pages, ${cast.length} cast members)\n`);
+const castIds = values["new-cast"] ? cast.map((m) => m.id) : castToDraw(name, undefined).map((m) => m.id);
+for (const m of cast) if (!castIds.includes(m.id)) console.log(`  ... Reusing the saved picture of ${m.name} (--new-cast redraws)`);
+const castNames = new Map(cast.map((m) => [m.kind === "prop" ? `the drawing of ${m.name}` : `${m.name}'s portrait`, castFile(m.id)]));
+const castRun = await drawCast(name, castIds, timedDraw, onStep((label) => castNames.get(label) ?? ""));
+
+// ---- 2. Pages ---------------------------------------------------------------
+
+if (!onlyPages) archiveExtraPages(name);
+const pageIndexes = story.pages.map((_, i) => i).filter((i) => !onlyPages || onlyPages.has(i + 1));
+const pageRun = await drawPages(name, pageIndexes, timedDraw, onStep((label) => pageFile(Number(label.split(" ")[1]) - 1)));
+for (const f of [...castRun.failed, ...pageRun.failed]) {
+  failedFiles.set(f.file, f.error);
+  console.error(`      ! ${f.label}: ${f.error}`);
 }
-
-// A shorter story than last time leaves old pages behind; move those too.
-if (!onlyPages) {
-  for (const file of readdirSync(outDir)) {
-    const match = /^page-(\d+)\.png$/.exec(file);
-    if (match && Number(match[1]) > story.pages.length) archive(file);
-  }
-}
+const drawn = castRun.drawn.length + pageRun.drawn.length;
 
 interface Result {
   file?: string;
   seconds?: number;
   error?: string;
 }
-
-async function draw(label: string, file: string, run: () => ReturnType<typeof generateImage>): Promise<Result> {
-  console.log(`  ... Drawing ${label}`);
-  try {
-    const image = await run();
-    archive(file);
-    writeFileSync(resolve(outDir, file), image.data);
-    drawn++;
-    console.log(`      done in ${image.seconds.toFixed(1)}s`);
-    return { file, seconds: image.seconds };
-  } catch (err) {
-    printRequestError(err);
-    const e = err as { message?: string };
-    return { error: e.message ?? String(err) };
-  }
-}
-
-// ---- 1. Cast sheet --------------------------------------------------------
-
-console.log(`\nIllustrating "${story.title}" (${story.pages.length} pages, ${cast.length} cast members)\n`);
-const castResults = new Map<string, Result>();
-const portraits = new Map<string, ReferenceImage>();
-
-for (const member of cast) {
-  const file = `cast-${member.id}.png`;
-  const path = resolve(outDir, file);
-  let result: Result;
-  if (existsSync(path) && !values["new-cast"]) {
-    console.log(`  ... Reusing the saved ${member.kind === "prop" ? "drawing" : "portrait"} of ${member.name} (--new-cast redraws)`);
-    result = { file };
-  } else {
-    const photo = loadPhoto(member);
-    result = await draw(`${member.name}'s reference ${member.kind === "prop" ? "drawing" : "portrait"}${photo ? " from photo" : ""}`, file, () =>
-      generateImage("castPortrait", buildCastPortraitPrompt(member, { fromPhoto: !!photo, look: player.illustrationLook }), photo ? [photo] : []),
-    );
-  }
-  castResults.set(member.id, result);
-  if (result.file) portraits.set(member.id, { data: readFileSync(resolve(outDir, result.file)), mimeType: "image/png" });
-}
-
-// ---- 2. Pages ---------------------------------------------------------------
-
-const pageResults: Array<Result & { refs: CastMember[]; skipped?: boolean; placePhoto?: string }> = [];
-// Remember what each picture was drawn from, so publishing can spot pictures
-// whose words changed afterwards.
-const drawnFrom = readDrawnFrom(name, dataDir);
-for (const [i, page] of story.pages.entries()) {
-  const number = i + 1;
-  const file = `page-${String(number).padStart(2, "0")}.png`;
-  const refs = castOnPage(page, cast).filter((m) => portraits.has(m.id));
-  // The user's photo of where this page happens, if any: the drawn room looks like the real one.
+const resultFor = (file: string): Result =>
+  failedFiles.has(file)
+    ? { error: failedFiles.get(file) }
+    : existsSync(resolve(outDir, file))
+      ? { file, seconds: seconds.get(file) }
+      : {};
+const castResults = new Map(cast.map((m) => [m.id, resultFor(castFile(m.id))]));
+const pageResults = story.pages.map((page, i) => {
   const at = placeForPage(page, event);
-  const placeImage = at?.photo ? loadImage(at.photo.src, at.place.name) : undefined;
-  const placeLabel = placeImage && at ? (at.where === "entrance" ? `${at.place.name} (front entrance)` : at.place.name) : undefined;
-  if (onlyPages && !onlyPages.has(number)) {
-    pageResults.push({ file: existsSync(resolve(outDir, file)) ? file : undefined, refs, skipped: true });
-    continue;
-  }
-  const result = await draw(`page ${number} of ${story.pages.length}${placeLabel ? ` (from your photo of ${placeLabel})` : ""}`, file, () =>
-    generateImage(
-      "page",
-      buildPagePrompt(page, refs, worldRules, pageSetting(page, event), player.illustrationLook, placeLabel),
-      [...refs.map((m) => portraits.get(m.id)!), ...(placeImage ? [placeImage] : [])],
-    ),
-  );
-  if (result.file) drawnFrom.pages[file] = pageFingerprint(page);
-  pageResults.push({ ...result, refs, placePhoto: placeLabel });
-}
-writeDrawnFrom(name, drawnFrom, dataDir);
+  return {
+    ...resultFor(pageFile(i)),
+    refs: castOnPage(page, cast),
+    skipped: !pageIndexes.includes(i),
+    placePhoto: at?.photo ? (at.where === "entrance" ? `${at.place.name} (front entrance)` : at.place.name) : undefined,
+  };
+});
 
 // ---- 3. Contact sheet --------------------------------------------------------
 
@@ -280,6 +200,5 @@ console.log(
     ` | about ${formatDollars(drawn * IMAGE_PRICE)}` +
     (failures ? ` | ${failures} failed (shown in red on the sheet)` : ""),
 );
-if (archived) console.log(`  Moved ${archived} older image(s) to ${historyDir}`);
 console.log(`\n  Contact sheet: ${pathToFileURL(sheet).href}`);
 console.log("  (Ctrl+click the link, or paste it into your browser.)\n");

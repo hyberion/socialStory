@@ -31,7 +31,8 @@ import {
   type Issue,
   type StorySection,
 } from "@socialstory/core";
-import { api, type DraftView, type PublishResult } from "./api";
+import { api, type DraftView, type JobView, type PublishResult } from "./api";
+import { JobProgress, PicturesPanel, useJob } from "./Pictures";
 import {
   TYPE_HELP,
   TYPE_LABELS,
@@ -65,6 +66,11 @@ export function Editor({ id, onBack, onOutline }: { id: string; onBack: () => vo
   const [error, setError] = useState<string>();
   const [published, setPublished] = useState<PublishResult>();
   const [confirmRegenerate, setConfirmRegenerate] = useState<boolean>();
+  // Drawing and recording run on the server; when one ends, refresh the pictures (not the words being edited).
+  const jobs = useJob(id, () => {
+    api.load(id).then(setDraft).catch((e: Error) => setError(e.message));
+  });
+  const working = !!busy || !!jobs.job?.running;
 
   function load(view: DraftView) {
     setDraft(view);
@@ -143,6 +149,17 @@ export function Editor({ id, onBack, onOutline }: { id: string; onBack: () => vo
     }
   }
 
+  /** Starts a drawing or recording job (after saving), then watches it. */
+  async function startJob(task: () => Promise<JobView>) {
+    const job = await run("Starting…", task);
+    if (job) jobs.started(job);
+  }
+
+  async function drawPage(index: number) {
+    if (!(await save())) return;
+    await startJob(() => api.drawPages(id, [index]));
+  }
+
   async function regenerate(care: boolean) {
     setConfirmRegenerate(undefined);
     const view = await run(
@@ -188,8 +205,8 @@ export function Editor({ id, onBack, onOutline }: { id: string; onBack: () => vo
 
       <div className="toolbar">
         <span className={dirty ? "status unsaved" : "status"}>{busy ?? (dirty ? "Unsaved changes" : "All changes saved")}</span>
-        <button onClick={() => setConfirmRegenerate(false)} disabled={!!busy}>Write it again</button>
-        <button onClick={() => setConfirmRegenerate(true)} disabled={!!busy}>Take more care</button>
+        <button onClick={() => setConfirmRegenerate(false)} disabled={working}>Write it again</button>
+        <button onClick={() => setConfirmRegenerate(true)} disabled={working}>Take more care</button>
         <button onClick={save} disabled={!dirty || !!busy}>Save</button>
         {(() => {
           // Nov 3: the old button gave no sign it had worked. It now says whether the shelf is up to date.
@@ -199,7 +216,7 @@ export function Editor({ id, onBack, onOutline }: { id: string; onBack: () => vo
             <button
               className={current ? "published" : "primary"}
               onClick={publish}
-              disabled={!!busy || current}
+              disabled={working || current}
               title={onShelf ? `On the shelf since ${new Date(onShelf.at).toLocaleString()}` : undefined}
             >
               {busy === "Publishing…" ? "Publishing…" : current ? "✓ Published" : onShelf ? "Publish changes" : "Publish to the shelf"}
@@ -233,6 +250,9 @@ export function Editor({ id, onBack, onOutline }: { id: string; onBack: () => vo
 
       <Checker issues={storyIssues} stats={check.stats} story={story} player={draft.player} />
 
+      {jobs.job && <JobProgress job={jobs.job} onDismiss={jobs.dismiss} />}
+      <PicturesPanel id={id} draft={draft} pageCount={edit.pages.length} busy={working} save={save} start={startJob} />
+
       <Pages
         edit={edit}
         update={update}
@@ -245,7 +265,8 @@ export function Editor({ id, onBack, onOutline }: { id: string; onBack: () => vo
             count={edit.pages.length}
             draft={draft}
             issues={issuesFor(index)}
-            busy={!!busy}
+            busy={working}
+            canDraw={!!draft.canDraw}
             list={list}
             onChange={(fn) => updatePage(page.key, fn)}
             onMove={(delta) =>
@@ -266,6 +287,7 @@ export function Editor({ id, onBack, onOutline }: { id: string; onBack: () => vo
               })
             }
             onKeep={() => keep(index)}
+            onDraw={() => drawPage(index)}
             onRewrite={(note) => rewrite(page, index, note)}
           />
         )}
@@ -473,12 +495,15 @@ function PageCard(props: {
   onDelete: () => void;
   onAddBelow: () => void;
   onKeep: () => void;
+  onDraw: () => void;
+  canDraw: boolean;
   onRewrite: (note: string) => void;
 }) {
   const { id, page, index, count, draft, issues, busy, list, onChange } = props;
   const [note, setNote] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [showRewrite, setShowRewrite] = useState(false);
+  const [confirmDraw, setConfirmDraw] = useState(false);
 
   // A page's picture is the one drawn for the saved page it came from.
   const file = page.origin === null ? undefined : pageFile(page.origin);
@@ -543,6 +568,20 @@ function PageCard(props: {
               <button className="small" onClick={props.onKeep} disabled={busy}>Keep it</button>
             </div>
           )}
+          {props.canDraw &&
+            (confirmDraw ? (
+              <div className="redraw">
+                <span>{version ? "Draw this page again? The old picture is kept in history." : "Draw this page?"} About 15 seconds.</span>
+                <button className="small primary" onClick={() => { setConfirmDraw(false); props.onDraw(); }} disabled={busy}>
+                  {version ? "Redraw" : "Draw"}
+                </button>
+                <button className="small" onClick={() => setConfirmDraw(false)}>Cancel</button>
+              </div>
+            ) : (
+              <button className="small" onClick={() => setConfirmDraw(true)} disabled={busy}>
+                {version ? (stale ? "Redraw to match" : "Redraw this picture") : "Draw this picture"}
+              </button>
+            ))}
         </div>
 
         <div className="page-words">

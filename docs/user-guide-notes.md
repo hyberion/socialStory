@@ -124,16 +124,17 @@ When a user adds an event, the app suggests which photos to take, so they don't 
 
 | Option | In plain words | Status |
 | --- | --- | --- |
-| Keep | This picture is good. | Planned |
-| Redraw | Try a fresh version of this picture. | Planned |
+| Keep it | The words or picture description changed, but the picture still fits. Clears the "may not match" note. | Built |
+| Redraw this picture | Under each page's picture: a fresh version, about 15 seconds. Asks first; the old picture is kept in history. Says **Redraw to match** when the page changed since it was drawn. | Built |
+| Draw this picture | Under a page with no picture yet (a page you added). | Built |
 | Fix this | Describe what's wrong ("make Sam face forward") and only that part changes. | Planned |
-| Earlier versions | Every version is saved, so you can go back if a change makes it worse. | Planned |
+| Earlier versions | Every version is saved (history folder), so you can go back if a change makes it worse. | Saved; choosing one in the app is Planned |
 
 If you change a page's words, its picture is marked "may not match anymore" so you can redraw it or keep it.
 
 ## The cast sheet (pictures)
 
-Before drawing any pages, the app draws one portrait of each person (your child, whoever comes along, the people they'll meet) and one drawing of each comfort item. If you added a photo of a comfort item, its drawing is made from that photo. If you added a **photo of your child** (on their profile, under "Photo of …"), SAM 3.1 cuts them out of it and their portrait is drawn from that cutout, so the pictures look like them. It's only used to draw them, stays in the app, and **Remove photo** deletes it. Every page is then drawn to match those portraits, so everyone looks the same throughout. **Planned:** you approve or redraw the cast sheet before pages are drawn.
+Before drawing any pages, the app draws one portrait of each person (your child, whoever comes along, the people they'll meet) and one drawing of each comfort item. If you added a photo of a comfort item, its drawing is made from that photo. If you added a **photo of your child** (on their profile, under "Photo of …"), SAM 3.1 cuts them out of it and their portrait is drawn from that cutout, so the pictures look like them. It's only used to draw them, stays in the app, and **Remove photo** deletes it. Every page is then drawn to match those portraits, so everyone looks the same throughout. In the editor, **Pictures and read-along** walks through it in order: **1. Meet the cast** (draw everyone, check them, **Redraw** anyone who looks wrong), **2. Draw the pages** (only once the whole cast is drawn), **3. Read-along**. A progress line shows what's being drawn ("Drawing page 3 of 7…"), and you can keep editing words while you wait. Redrawing someone's portrait doesn't change pages already drawn until you redraw those pages too.
 
 Pictures can only show people you listed. If the story writer tries to put anyone else in a picture, the app rejects it automatically.
 
@@ -178,7 +179,7 @@ Things users should know about the player app, so nothing surprises them.
 | Countdown to the day ("2 sleeps until Dr. Patel"). | Planned |
 | Day-of mode: step-by-step cards to use during the event itself. | Planned |
 | **Who's who?** A game on the shelf under each story: your child sees a portrait from the cast sheet, taps a name, and the app shows who it is ("Dr. Patel is the doctor.") plus any friendly facts you added. Any tap shows the answer the same calm way; nothing is ever marked wrong, counted or timed. Appears once at least two portraits are drawn. | Built |
-| **Read-along:** a real recorded voice reads the page when your child taps 🔈, and the word being read gets a soft, steady highlight (no flashing or movement). Tap ■ to stop. It never starts on its own. It pauses briefly between sentences, and on the first page it says the day and time in words ("Tuesday, November third. Ten o'clock in the morning."). Recorded once (`pnpm narrate`, for now), so it sounds exactly the same every time and works offline once opened. A page whose words you change afterwards goes back to the device's own voice until it's recorded again. Turning sound off in the sensory settings hides it. Choosing from a few voices and listening before publishing are planned. | Built (one voice; recorded with a command) |
+| **Read-along:** a real recorded voice reads the page when your child taps 🔈, and the word being read gets a soft, steady highlight (no flashing or movement). Tap ■ to stop. It never starts on its own. It pauses briefly between sentences, and on the first page it says the day and time in words ("Tuesday, November third. Ten o'clock in the morning."). Recorded once (**Record the read-along** in the editor), so it sounds exactly the same every time and works offline once opened. A page whose words you change afterwards goes back to the device's own voice until it's recorded again. Turning sound off in the sensory settings hides it. Choosing from a few voices and listening before publishing are planned. | Built (one voice; recorded from the editor, or `pnpm narrate`) |
 | **Word help:** your child taps any word to see it big, in a card over the middle of the screen (no scrolling to find it), with **🔈 Say it**, which plays just that word in the same voice. Words that may be new at your child's reading level (picked by Spark, at most 3 a page) have a quiet dotted underline, and their card also shows a short, literal meaning ("A nurse is a person who helps the doctor and helps you."). Choosing which words get help, and sounding words out, are planned. | Built |
 | Games built from your own photos. | Planned |
 | Games built from the story's words (match, drag the word, fill in the blank). Never scored or timed; a miss just shows the answer. | Planned (after the hackathon) |

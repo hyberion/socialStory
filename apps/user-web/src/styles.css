@@ -280,3 +280,19 @@ label.button.disabled { opacity: 0.5; cursor: default; }
 
 /* "✓ Published": calm and clearly done, not greyed out like a broken button. */
 button.published { background: #e5f4e4; border-color: #7fb07a; color: #2f5d2b; font-weight: 600; opacity: 1; cursor: default; }
+
+/* Pictures and read-along (Pictures.tsx). */
+.pictures { margin-bottom: 16px; }
+.pictures h3 { margin: 18px 0 6px; font-size: 1.05rem; }
+.pictures h3:first-of-type { margin-top: 8px; }
+.cast-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 8px 0; }
+.cast-grid figure { margin: 0; }
+.cast-grid img, .cast-grid .no-picture { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; display: grid; }
+.cast-grid figcaption { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; margin-top: 6px; }
+.cast-grid .confirm { font-size: 0.85rem; flex-basis: 100%; }
+.job { margin-bottom: 16px; }
+.job p { margin: 0 0 8px; }
+.progress { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.progress div { height: 100%; background: var(--accent); }
+.thumb > button.small { margin-top: 8px; }
+.redraw { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; font-size: 0.85rem; }

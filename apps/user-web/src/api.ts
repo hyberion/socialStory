@@ -10,6 +10,23 @@ export interface DraftView {
   drawnFrom: Record<string, string>;
   /** On the child's shelf: when, and whether the shelf has exactly these words. */
   published?: { at: string; current: boolean };
+  /** Pages with a read-along recording of their current words. */
+  narration?: { recorded: number; pages: number };
+  /** Whether this server can draw pictures and record the read-along. */
+  canDraw?: boolean;
+  canNarrate?: boolean;
+}
+
+/** A drawing or recording job running on the server (see apps/api/src/jobs.ts). */
+export interface JobView {
+  kind: "cast" | "pages" | "narration";
+  label: string;
+  done: number;
+  total: number;
+  running: boolean;
+  errors: string[];
+  finishedAt?: string;
+  summary?: string;
 }
 
 export interface PublishResult {
@@ -40,6 +57,15 @@ export const api = {
   regenerate: (id: string, care: boolean) =>
     call<DraftView>(`${base(id)}/regenerate`, { method: "POST", body: JSON.stringify({ care }) }),
   publish: (id: string) => call<PublishResult>(`${base(id)}/publish`, { method: "POST" }),
+  /** Portraits: the cast ids listed, or everyone without one. */
+  drawCast: (id: string, members?: string[]) =>
+    call<JobView>(`${base(id)}/draw-cast`, { method: "POST", body: JSON.stringify({ members }) }),
+  /** Pages (0-based): the ones listed, or every page without a picture. */
+  drawPages: (id: string, pages?: number[]) =>
+    call<JobView>(`${base(id)}/draw-pages`, { method: "POST", body: JSON.stringify({ pages }) }),
+  narrate: (id: string, redo = false) =>
+    call<JobView>(`${base(id)}/narrate`, { method: "POST", body: JSON.stringify({ redo }) }),
+  job: (id: string) => call<JobView | null>(`${base(id)}/job`),
   imageUrl: (id: string, file: string, version?: number) =>
     `${base(id)}/images/${file}${version ? `?v=${version}` : ""}`,
 };

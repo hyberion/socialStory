@@ -18,7 +18,9 @@ import { readFileSync } from "node:fs";
 import { makeMetaDraftGenerator } from "./generators.js";
 import { draftRoutes } from "./draftRoutes.js";
 import { runStructuredTask } from "./meta.js";
-import { EventInterviewReply, PageDraft, ProfileInterviewReply } from "@socialstory/core";
+import { EventInterviewReply, PageDraft, ProfileInterviewReply, WordHelpReply, buildWordHelpPrompt } from "@socialstory/core";
+import { generateImage } from "./images.js";
+import { elevenSpeaker } from "./speech.js";
 
 export const app = new Hono().basePath("/api");
 
@@ -89,11 +91,25 @@ app.route(
     writer: (care) => makeMetaDraftGenerator(care ? { effort: "high" } : {}),
     rewrite: async (prompt) =>
       (await runStructuredTask("rewritePage", PageDraft, "story_page", prompt.input, { instructions: prompt.instructions })).data,
+    draw: generateImage,
+    // Read-along needs an ElevenLabs key and voice; without them the app says it isn't set up.
+    narrator:
+      config.ELEVENLABS_API_KEY && config.ELEVENLABS_VOICE_ID
+        ? {
+            voice: config.ELEVENLABS_VOICE_ID,
+            speak: elevenSpeaker(config.ELEVENLABS_API_KEY, config.ELEVENLABS_VOICE_ID),
+            explain: async (texts, level) => {
+              const { data } = await runStructuredTask("wordHelp", WordHelpReply, "word_help", buildWordHelpPrompt(texts, level));
+              return texts.map((_, n) => data.pages.find((p) => p.page === n + 1)?.words ?? []);
+            },
+          }
+        : undefined,
   }),
 );
 
 app.onError((err, c) => {
   if (err.name === "BudgetReached") return c.json({ ok: false, error: err.message }, 429);
+  if (err.name === "JobBusy") return c.json({ ok: false, error: err.message }, 409);
   console.error(err);
   return c.json({ ok: false, error: err.message }, 500);
 });
