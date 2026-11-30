@@ -7,7 +7,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["icon.svg"],
+      includeAssets: ["favicon.svg", "favicon-32.png", "apple-touch-icon.png"],
       manifest: {
         name: "Fabulmea",
         short_name: "Fabulmea",
@@ -16,7 +16,12 @@ export default defineConfig({
         orientation: "any",
         background_color: "#f4f1ea",
         theme_color: "#f4f1ea",
-        icons: [{ src: "icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }],
+        icons: [
+          { src: "icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+          { src: "icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+          // Android crops home-screen icons to its own shape; this one has room around the card.
+          { src: "icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+        ],
       },
       workbox: {
         // Cache the app shell so it opens in a waiting room with no signal.

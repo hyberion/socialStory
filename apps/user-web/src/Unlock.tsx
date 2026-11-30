@@ -38,7 +38,12 @@ export function Unlock({ children }: { children: ReactNode }) {
   if (state === "open") return <>{children}</>;
   return (
     <main className="unlock">
-      <h1>Fabulmea</h1>
+<h1 className="logo">
+        <picture>
+          <source srcSet="/logo-horizontal-on-dark.svg" media="(prefers-color-scheme: dark)" />
+          <img src="/logo-horizontal.svg" alt="Fabulmea" />
+        </picture>
+      </h1>
       <p>Picture stories that help children get ready for new and hard moments.</p>
       <p className="muted">This is a demo. Please enter the passcode you were given.</p>
       <form

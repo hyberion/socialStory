@@ -322,3 +322,8 @@ button.published { background: #e5f4e4; border-color: #7fb07a; color: #2f5d2b; f
   position: absolute; inset: 0; aspect-ratio: 3 / 2; display: grid; place-items: center; text-align: center; padding: 12px;
   border-radius: 10px; background: rgba(43, 50, 54, 0.92); color: #fff; font-weight: 600; z-index: 1;
 }
+
+/* The logo (brand/), light or dark lettering to match the theme. */
+h1.logo { margin: 0; line-height: 0; }
+h1.logo img { height: 52px; width: auto; }
+.unlock h1.logo img { height: 72px; }

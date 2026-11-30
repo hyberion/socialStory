@@ -18,4 +18,3 @@ COPY infra/Caddyfile /etc/caddy/Caddyfile
 COPY --from=build /repo/apps/user-web/dist /srv/user-web
 COPY --from=build /repo/apps/player-app/dist /srv/player-app
 COPY infra/home /srv/home
-COPY apps/player-app/public/icon.svg /srv/home/icon.svg

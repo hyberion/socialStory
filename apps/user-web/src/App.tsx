@@ -90,7 +90,12 @@ export function App() {
   return (
     <main className="page">
       <header>
-        <h1>Fabulmea</h1>
+<h1 className="logo">
+          <picture>
+            <source srcSet="/logo-horizontal-on-dark.svg" media="(prefers-color-scheme: dark)" />
+            <img src="/logo-horizontal.svg" alt="Fabulmea" />
+          </picture>
+        </h1>
       </header>
       {error && <p className="note bad">{error}</p>}
 
