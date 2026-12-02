@@ -48,6 +48,26 @@ describe("contact form", () => {
     expect(saved()).toHaveLength(6);
   });
 
+  it("emails each message on, and still saves it if the email fails", async () => {
+    const dataDir = mkdtempSync(join(tmpdir(), "contact-"));
+    const sent: string[] = [];
+    let fail = false;
+    const app = contactRoutes({
+      dataDir,
+      deliver: async (msg) => {
+        if (fail) throw new Error("Resend said 500");
+        sent.push(msg.email);
+      },
+    });
+    const send = () =>
+      app.request("/", { method: "POST", body: JSON.stringify(good), headers: { "Content-Type": "application/json" } });
+    expect((await send()).status).toBe(200);
+    expect(sent).toEqual(["pat@example.com"]);
+    fail = true;
+    expect((await send()).status).toBe(200);
+    expect(readdirSync(join(dataDir, "contact"))).toHaveLength(2);
+  });
+
   it("works without JavaScript, going back to the page", async () => {
     const { app, saved } = setup();
     const res = await app.request("/", {

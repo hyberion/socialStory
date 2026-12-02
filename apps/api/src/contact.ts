@@ -8,7 +8,9 @@ import { DATA_DIR } from "./paths.js";
  * The home page's contact form (fabulmea.com). Messages are saved as one
  * JSON file each in .data/contact/, to read on the server:
  *   ls ~/socialStory/data/contact   and   cat <file>
- * (Sending them on by email comes once the fabulmea.com mailbox exists.)
+ * and, when email is set up (RESEND_API_KEY and CONTACT_TO), emailed on
+ * with the subject "Fabulmea inquiry" and the sender as reply-to. If the
+ * email fails, the message is still saved.
  *
  * Open to anyone, so: a hidden "website" field that only robots fill in
  * (they get a polite yes and nothing is saved), a few messages per address
@@ -28,7 +30,28 @@ const LIMITS = { name: 120, email: 200, role: 40, message: 4000 } as const;
 const PER_HOUR = 5;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function contactRoutes(options: { dataDir?: string; now?: () => Date } = {}) {
+/** Sends one message on by email. Throws if it couldn't. */
+export type DeliverMessage = (msg: ContactMessage) => Promise<void>;
+
+/** Resend (https://resend.com): one HTTPS call per message. */
+export function resendDelivery(apiKey: string, to: string, from: string): DeliverMessage {
+  return async (msg) => {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from,
+        to: [to],
+        reply_to: msg.email,
+        subject: "Fabulmea inquiry",
+        text: `From: ${msg.name} <${msg.email}>\nI'm a: ${msg.role}\nSent: ${msg.receivedAt}\n\n${msg.message}\n`,
+      }),
+    });
+    if (!res.ok) throw new Error(`Resend said ${res.status}`);
+  };
+}
+
+export function contactRoutes(options: { dataDir?: string; now?: () => Date; deliver?: DeliverMessage } = {}) {
   const dataDir = options.dataDir ?? DATA_DIR;
   const now = options.now ?? (() => new Date());
   const recent = new Map<string, number[]>();
@@ -77,6 +100,14 @@ export function contactRoutes(options: { dataDir?: string; now?: () => Date } = 
     mkdirSync(dir, { recursive: true });
     const file = `${msg.receivedAt.replace(/[:.]/g, "-")}-${randomBytes(3).toString("hex")}.json`;
     writeFileSync(resolve(dir, file), JSON.stringify(msg, null, 2));
+    if (options.deliver) {
+      try {
+        await options.deliver(msg);
+      } catch (err) {
+        // Saved either way; the log says which file, never what it says.
+        console.error(`Contact message ${file} saved but not emailed: ${(err as Error).message}`);
+      }
+    }
     return reply(true);
   });
 

@@ -36,6 +36,12 @@ const Env = z.object({
   DEMO_PASSCODE: z.string().min(4).optional(),
   /** Public demo: most the server may spend on AI calls per day, in US dollars. Unset = no cap (local). */
   DAILY_BUDGET_USD: z.coerce.number().positive().optional(),
+  /** Home page contact form: send each message on by email through Resend. Unset = messages are only saved on the server. */
+  RESEND_API_KEY: z.string().optional(),
+  /** Where contact-form messages go (kept in .env, never in the public repo). */
+  CONTACT_TO: z.string().email().optional(),
+  /** Who they come from. Resend's own test address works until fabulmea.com is verified with them. */
+  CONTACT_FROM: z.string().default("Fabulmea <onboarding@resend.dev>"),
   /** Testing only: send live voice to a stand-in instead of Meta. */
   MUSE_VOICE_URL: z.string().url().optional(),
 });
