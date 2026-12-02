@@ -327,3 +327,6 @@ button.published { background: #e5f4e4; border-color: #7fb07a; color: #2f5d2b; f
 h1.logo { margin: 0; line-height: 0; }
 h1.logo img { height: 52px; width: auto; }
 .unlock h1.logo img { height: 72px; }
+
+/* The editor's top links ("All stories", "Outline and photo list") need room between them. */
+.editor-head .head-links { display: flex; flex-wrap: wrap; gap: 8px 24px; }

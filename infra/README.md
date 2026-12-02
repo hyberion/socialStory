@@ -153,4 +153,5 @@ OLD_PLAY_HOST=play.newmythology.net
 
 - **New code:** see "The demo branch" above.
 - **New or updated demo stories (PC, then Droplet):** `pnpm shrink-kits`, `pnpm demo-data <ids>`, `tar -czf demo.tgz -C demo-data .`, `scp demo.tgz socialstory:~/`; then on the droplet `tar -xzf ~/demo.tgz -C ~/socialStory/data && chown -R 1000:1000 ~/socialStory/data`. No restart needed.
+- **Messages from the home page's contact form (Droplet):** `ls ~/socialStory/data/contact`, then `cat ~/socialStory/data/contact/<file>`. One file per message. (Email delivery comes once the fabulmea.com mailbox exists.)
 - **Today's spend (Droplet):** `cat ~/socialStory/data/spend/$(date -u +%F).json`

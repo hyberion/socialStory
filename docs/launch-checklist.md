@@ -38,7 +38,9 @@ Status: **Have** = done. **Build** = we write it (code or config). **Get** = Bra
 | Postgres with migrations | Stories, events, profiles currently live in files | **Build** (Postgres is running; schema not written) |
 | Private photo storage (e.g. DigitalOcean Spaces, private bucket, short-lived links) | Photos off the app server, never publicly readable | **Get** (account) + **Build** |
 | Nightly backups stored off the droplet, and a tested restore | A lost story is a broken promise to a child | **Build** |
-| Delete everything (per child and per account), and a retention rule for uploads | Promised in the photo letter; required by privacy law | **Build** + **decide** how long we keep uploads |
+| Delete everything (per child and per account), and a retention rule for uploads | Promised in the photo letter and on fabulmea.com; required by privacy law | **Decided** (Brad, Dec 2): kept while the account is open, everything deleted within 30 days of closing it. **Build** both, before real families sign up: the home page already says so |
+| "Never with a setting that lets AI be trained on them" (fabulmea.com FAQ) | A public promise | **Keep true**: never use contributor-mode models (AGENTS.md); recheck whenever a provider changes |
+| Contact form delivers by email | Messages are saved on the server for now (`data/contact/`) | **Build** once the fabulmea.com mailbox exists (Resend or Postmark, with SPF/DKIM) |
 | Data export for a parent | Their data, their copy | **Build** (later in stage B is fine) |
 
 ### Legal and policy (do before real families, not after)

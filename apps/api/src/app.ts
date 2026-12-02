@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { createNodeWebSocket } from "@hono/node-ws";
 import { addVoiceRoute } from "./voiceRoute.js";
 import { addDemoGate } from "./gate.js";
+import { contactRoutes } from "./contact.js";
 import { FLAT_PRICES } from "./budget.js";
 import { budget } from "./spend.js";
 import { logger } from "hono/logger";
@@ -53,6 +54,8 @@ app.get("/dev/smoke", async (c) => {
 });
 
 app.route("/kits", kitRoutes());
+// The home page's contact form (fabulmea.com): open to anyone, see contact.ts.
+app.route("/contact", contactRoutes());
 app.route("/players", playerRoutes(undefined, samSegment));
 app.route(
   "/events",

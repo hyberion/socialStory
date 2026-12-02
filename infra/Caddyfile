@@ -38,7 +38,8 @@
 	}
 }
 
-# The home page: one plain page saying what Fabulmea is, with links to both apps.
+# The home page: what Fabulmea is, with links to both apps. Its contact form
+# is the only part of the API this address reaches.
 {$HOME_HOST:fabulmea.com} {
 	encode gzip
 	header {
@@ -46,8 +47,16 @@
 		X-Content-Type-Options nosniff
 		Referrer-Policy same-origin
 	}
-	root * /srv/home
-	file_server
+	handle /api/contact {
+		request_body {
+			max_size 64KB
+		}
+		reverse_proxy api:8787
+	}
+	handle {
+		root * /srv/home
+		file_server
+	}
 }
 
 www.{$HOME_HOST:fabulmea.com} {

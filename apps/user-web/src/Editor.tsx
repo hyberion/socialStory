@@ -192,7 +192,7 @@ export function Editor({ id, onBack, onOutline }: { id: string; onBack: () => vo
   return (
     <main className="page wide">
       <header className="editor-head">
-        <div className="row">
+        <div className="row head-links">
           <button className="link" onClick={onBack}>← All stories</button>
           {onOutline && (
             <button className="link" onClick={onOutline}>Outline and photo list</button>

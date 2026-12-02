@@ -15,7 +15,7 @@ import { getCookie, setCookie } from "hono/cookie";
 
 const COOKIE = "ss_demo";
 /** Paths that never need the code. */
-const OPEN = [/^\/api\/health$/, /^\/api\/unlock$/, /^\/api\/kits(\/|$)/];
+const OPEN = [/^\/api\/health$/, /^\/api\/unlock$/, /^\/api\/kits(\/|$)/, /^\/api\/contact$/];
 
 const token = (passcode: string) => createHmac("sha256", passcode).update("socialstory-demo-v1").digest("hex");
 
