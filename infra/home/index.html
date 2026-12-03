@@ -81,6 +81,14 @@
     .steps { display: flex; flex-direction: column; gap: 64px; margin-top: 56px; }
     .steps h3 { font-size: 28px; }
 
+    .edits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; margin-top: 40px; }
+    .edits figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 14px 14px 20px; display: flex; flex-direction: column; gap: 14px; }
+    .edits figure img { border-radius: 12px; border: 1px solid var(--line); background: #fff; }
+    .edits figcaption { display: flex; flex-direction: column; gap: 6px; padding: 0 6px; }
+    .edits h3 { font-size: 22px; }
+    .edits p { color: var(--soft); font-size: 17px; }
+    @media (max-width: 820px) { .edits { grid-template-columns: minmax(0, 1fr); } }
+
     .pages { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 36px; }
     .pages figure { flex: 1 1 250px; min-width: 0; margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
     .pages img { border-radius: 12px; }
@@ -140,6 +148,7 @@
       <a href="/" aria-label="Fabulmea home"><img src="/logo-horizontal.svg" alt="Fabulmea" width="172" height="44" /></a>
       <nav aria-label="Main">
         <a href="#how">How it works</a>
+        <a href="#edit">Editing</a>
         <a href="#inside">Inside a story</a>
         <a href="#faq">Questions</a>
         <a href="#contact">Contact</a>
@@ -206,6 +215,41 @@
               <p>On a tablet, at their own pace. Each word lights up as it's read aloud. Tap a word to hear it and see what it means. "Who's who" lets them meet everyone before the day.</p>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="edit">
+      <div class="wrap">
+        <div class="stack">
+          <h2>Change anything</h2>
+          <p class="lead">The first draft is a starting point. Every word, every picture and everyone in it can be changed in a click or two, and nothing you change costs you the rest of the story. (Click any picture to see it full size.)</p>
+        </div>
+        <div class="edits">
+          <figure>
+            <a href="/img/edit-words.webp" target="_blank" rel="noopener" title="See full size"><img src="/img/edit-words.webp" width="1400" height="559" loading="lazy" alt="A page in the editor: its picture, two sentences you can type into, a drag handle on each, and who's in the picture." /></a>
+            <figcaption><h3>Every word is yours</h3><p>Type straight into any sentence. Drag one to another place, even onto another page. Add a sentence, or a whole page.</p></figcaption>
+          </figure>
+          <figure>
+            <a href="/img/edit-warning.webp" target="_blank" rel="noopener" title="See full size"><img src="/img/edit-warning.webp" width="1400" height="626" loading="lazy" alt="A sentence made too long, with a note underneath: it has 15 words, this reading level allows 9, shorten it or split it in two." /></a>
+            <figcaption><h3>It keeps an eye out for you</h3><p>Make a sentence too long for your child's reading level, and it says so right away, with what to do about it.</p></figcaption>
+          </figure>
+          <figure>
+            <a href="/img/edit-rewrite.webp" target="_blank" rel="noopener" title="See full size"><img src="/img/edit-rewrite.webp" width="1400" height="797" loading="lazy" alt="Rewrite this page, with a note typed in: Say that Mom sits right next to her the whole time." /></a>
+            <figcaption><h3>Rewrite one page, your way</h3><p>Not quite right? Ask for a page to be rewritten, with a note if you like: "say that Mom sits right next to her the whole time." The rest stays put.</p></figcaption>
+          </figure>
+          <figure>
+            <a href="/img/edit-compare.webp" target="_blank" rel="noopener" title="See full size"><img src="/img/edit-compare.webp" width="1400" height="756" loading="lazy" alt="A redrawn page shown side by side with the old one, with buttons to keep the new one, go back to the old one, or try again." /></a>
+            <figcaption><h3>Redraw a picture, then compare</h3><p>See the old and new pictures side by side, or slide between them to spot what changed. Keep the new one, go back, or try again.</p></figcaption>
+          </figure>
+          <figure>
+            <a href="/img/edit-cast.webp" target="_blank" rel="noopener" title="See full size"><img src="/img/edit-cast.webp" width="1400" height="438" loading="lazy" alt="The cast: Maya, Mom, the person at the front desk, the nurse and Doctor Patel, each with a Redraw button." /></a>
+            <figcaption><h3>Get everyone looking right</h3><p>Everyone in the story is drawn once first, and every page is drawn to match. If someone doesn't look right, redraw just them.</p></figcaption>
+          </figure>
+          <figure>
+            <a href="/img/edit-whole.webp" target="_blank" rel="noopener" title="See full size"><img src="/img/edit-whole.webp" width="1400" height="383" loading="lazy" alt="The story title with buttons Write it again and Take more care, and a summary: written for Maya, early reader, 23 describing sentences and 2 choices." /></a>
+            <figcaption><h3>Start fresh, or take more care</h3><p>Write the whole story again in seconds, or ask for a slower, more careful version. It shows the reading level it wrote for, and checks the balance of describing to choices.</p></figcaption>
+          </figure>
         </div>
       </div>
     </section>
