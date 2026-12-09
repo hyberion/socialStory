@@ -135,6 +135,7 @@ If something breaks after an update, put the demo back on the previous version (
 | --- | --- |
 | fabulmea.com | Home page: what Fabulmea is, links to both apps ([`home/index.html`](home/index.html)) |
 | www.fabulmea.com | Forwards to fabulmea.com |
+| book.fabulmea.com | The storybook version of the home page ([`book/index.html`](book/index.html)), same contact form |
 | app.fabulmea.com | The parent's app (passcode) |
 | play.fabulmea.com | The child's app (open) |
 | app. / play.newmythology.net | Forward to the fabulmea.com addresses |

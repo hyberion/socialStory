@@ -29,6 +29,7 @@ services:
       USER_HOST: ${USER_HOST:-app.fabulmea.com}
       PLAY_HOST: ${PLAY_HOST:-play.fabulmea.com}
       HOME_HOST: ${HOME_HOST:-fabulmea.com}
+      BOOK_HOST: ${BOOK_HOST:-book.fabulmea.com}
       OLD_USER_HOST: ${OLD_USER_HOST:-app.newmythology.net}
       OLD_PLAY_HOST: ${OLD_PLAY_HOST:-play.newmythology.net}
     ports:

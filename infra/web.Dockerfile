@@ -18,3 +18,5 @@ COPY infra/Caddyfile /etc/caddy/Caddyfile
 COPY --from=build /repo/apps/user-web/dist /srv/user-web
 COPY --from=build /repo/apps/player-app/dist /srv/player-app
 COPY infra/home /srv/home
+COPY infra/book /srv/book
+COPY infra/home/favicon.svg infra/home/favicon-32.png infra/home/apple-touch-icon.png /srv/book/

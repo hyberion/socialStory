@@ -63,6 +63,27 @@ www.{$HOME_HOST:fabulmea.com} {
 	redir https://{$HOME_HOST:fabulmea.com}{uri} permanent
 }
 
+# The storybook version of the home page (book.fabulmea.com): the same
+# content as a 3D picture book. Its contact form posts to the same place.
+{$BOOK_HOST:book.fabulmea.com} {
+	encode gzip
+	header {
+		X-Frame-Options DENY
+		X-Content-Type-Options nosniff
+		Referrer-Policy same-origin
+	}
+	handle /api/contact {
+		request_body {
+			max_size 64KB
+		}
+		reverse_proxy api:8787
+	}
+	handle {
+		root * /srv/book
+		file_server
+	}
+}
+
 # The hackathon addresses keep working by forwarding to the new ones.
 {$OLD_USER_HOST:app.newmythology.net} {
 	redir https://{$USER_HOST:app.fabulmea.com}{uri} permanent
